@@ -1,0 +1,165 @@
+{% extends 'fitness/base.html' %}
+{% block title %}Progress Tracker — ShadowFit{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="sf-page-header">
+    <p class="sf-subheading text-neon-blue mb-1"><i class="bi bi-graph-up me-2"></i>STAT PROGRESSION</p>
+    <h1 class="sf-page-title">Progress <span class="accent">Tracker</span></h1>
+  </div>
+
+  <div class="row g-4">
+    <!-- Log Form -->
+    <div class="col-lg-4">
+      <div class="sf-card sf-corner-box mb-4">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-plus-circle me-2"></i>LOG WEIGHT</p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% for field in form %}
+          <div class="mb-3">
+            <label class="sf-label">{{ field.label }}</label>
+            {{ field }}
+            {% if field.errors %}
+              <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+            {% endif %}
+          </div>
+          {% endfor %}
+          <button type="submit" class="btn btn-sf-primary w-100">
+            <i class="bi bi-save me-2"></i>LOG ENTRY
+          </button>
+        </form>
+      </div>
+
+      <!-- Summary -->
+      {% if profile %}
+      <div class="sf-card">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-person me-2"></i>CURRENT STATS</p>
+        <div class="sf-info-row"><span class="sf-info-label">Current Weight</span>
+          <span class="sf-info-value text-neon-blue">{{ profile.weight }} kg</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">BMI</span>
+          <span class="sf-info-value" style="color:{{ profile.bmi_color }}">{{ profile.bmi }}</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">Category</span>
+          <span class="sf-info-value" style="color:{{ profile.bmi_color }}">{{ profile.bmi_category }}</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">Goal</span>
+          <span class="sf-info-value">{{ profile.get_fitness_goal_display }}</span></div>
+        {% if weight_change is not None %}
+        <div class="sf-info-row"><span class="sf-info-label">Total Change</span>
+          <span class="sf-info-value {% if weight_change < 0 %}text-neon-green{% elif weight_change > 0 %}text-danger{% else %}text-sf-muted{% endif %}">
+            {% if weight_change > 0 %}+{% endif %}{{ weight_change }} kg
+          </span>
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- History Table -->
+    <div class="col-lg-8">
+      {% if records %}
+      <!-- Simple SVG Chart -->
+      <div class="sf-card mb-4">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-bar-chart me-2"></i>WEIGHT TREND</p>
+        <div style="overflow-x:auto;">
+          <svg viewBox="0 0 600 200" style="width:100%;min-width:300px;height:160px;" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="lineGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#00e5ff" stop-opacity="0.4"/>
+                <stop offset="100%" stop-color="#00e5ff" stop-opacity="0"/>
+              </linearGradient>
+            </defs>
+            <!-- Grid lines -->
+            {% for i in "12345"|make_list %}
+            <line x1="0" y1="{{ forloop.counter0|add:1|stringformat:'s' }}" x2="600" y2="{{ forloop.counter0|add:1|stringformat:'s' }}"
+              stroke="rgba(0,229,255,0.07)" stroke-width="1"/>
+            {% endfor %}
+            <line x1="50" y1="10" x2="50" y2="170" stroke="rgba(0,229,255,0.15)" stroke-width="1"/>
+            <line x1="50" y1="170" x2="590" y2="170" stroke="rgba(0,229,255,0.15)" stroke-width="1"/>
+            <!-- Axis labels -->
+            <text x="25" y="175" fill="#4a6380" font-size="10" font-family="Rajdhani,sans-serif" text-anchor="middle">KG</text>
+            <text x="320" y="195" fill="#4a6380" font-size="10" font-family="Rajdhani,sans-serif" text-anchor="middle">PROGRESS LOG →</text>
+            <!-- Data will be rendered by JS -->
+            <polyline id="wt-line" points="" fill="none" stroke="#00e5ff" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round"
+              style="filter:drop-shadow(0 0 4px #00e5ff)"/>
+            <polygon id="wt-area" points="" fill="url(#lineGrad)" opacity="0.5"/>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Weight History Table -->
+      <div class="sf-card" style="overflow-x:auto;">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-table me-2"></i>WEIGHT LOG HISTORY</p>
+        <table class="sf-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Weight (kg)</th>
+              <th>Change</th>
+              <th>Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for r in records %}
+            <tr>
+              <td style="color:var(--text-muted);font-family:'Orbitron',monospace;font-size:0.75rem;">{{ forloop.counter }}</td>
+              <td style="font-family:'Rajdhani',sans-serif;letter-spacing:1px;color:var(--text-muted);">{{ r.date }}</td>
+              <td style="font-family:'Orbitron',monospace;color:var(--neon-blue);">{{ r.weight }}</td>
+              <td>
+                {% if not forloop.first %}
+                  {% with prev=records|slice:"forloop.counter0-1:forloop.counter0" %}
+                    <span style="font-family:'Rajdhani',sans-serif;">—</span>
+                  {% endwith %}
+                {% else %}
+                  <span style="color:var(--text-muted);font-size:0.8rem;">baseline</span>
+                {% endif %}
+              </td>
+              <td style="color:var(--text-muted);font-size:0.85rem;">{{ r.notes|default:"—" }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+      <div class="sf-card text-center py-5">
+        <i class="bi bi-graph-up-arrow" style="font-size:3rem;color:var(--text-muted);"></i>
+        <h5 class="sf-heading mt-3 mb-2">No Weight Logs Yet</h5>
+        <p class="text-sf-muted">Log your first weight entry to start tracking your journey.</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Render weight chart from Django data
+const records = [
+  {% for r in records %}{"w": {{ r.weight }}, "d": "{{ r.date }}"}{% if not forloop.last %},{% endif %}{% endfor %}
+];
+if (records.length > 1) {
+  const weights = records.map(r => r.w);
+  const minW = Math.min(...weights) - 2;
+  const maxW = Math.max(...weights) + 2;
+  const range = maxW - minW || 1;
+  const svgW = 540, svgH = 160, offX = 50, offY = 10;
+
+  function px(w, i) {
+    const x = offX + (i / (records.length - 1)) * svgW;
+    const y = offY + (1 - (w - minW) / range) * (svgH - offY);
+    return [x, y];
+  }
+
+  const pts = records.map((r, i) => px(r.w, i).join(','));
+  const line = document.getElementById('wt-line');
+  const area = document.getElementById('wt-area');
+  if (line && area) {
+    const polyPts = pts.join(' ');
+    line.setAttribute('points', polyPts);
+    const first = px(records[0].w, 0);
+    const last = px(records[records.length-1].w, records.length-1);
+    area.setAttribute('points', `${first[0]},170 ${polyPts} ${last[0]},170`);
+  }
+}
+</script>
+{% endblock %}

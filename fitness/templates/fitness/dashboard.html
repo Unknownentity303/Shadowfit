@@ -1,0 +1,254 @@
+{% extends 'fitness/base.html' %}
+{% load sf_filters %}
+{% block title %}Dashboard — ShadowFit{% endblock %}
+{% block content %}
+<div class="container py-4">
+
+  <!-- Header -->
+  <div class="sf-page-header">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <div>
+        <p class="sf-subheading text-neon-blue mb-1"><i class="bi bi-grid-1x2 me-2"></i>SYSTEM DASHBOARD</p>
+        <h1 class="sf-dash-welcome">
+          WELCOME BACK, <span>{{ user.first_name|upper|default:user.username|upper }}</span>
+        </h1>
+      </div>
+      <div class="d-flex align-items-center gap-3">
+        <div class="sf-rank-badge sf-rank-lg" style="color:{{ rank.color }};border-color:{{ rank.color }};box-shadow:0 0 20px {{ rank.color }},inset 0 0 15px rgba(255,255,255,0.03);">
+          {{ rank.letter }}
+        </div>
+        <div>
+          <div class="sf-subheading text-sf-muted">RANK</div>
+          <div style="font-family:'Orbitron',monospace;font-size:1rem;color:{{ rank.color }};text-shadow:0 0 10px {{ rank.color }};">{{ rank.name }}</div>
+          <div class="sf-subheading" style="font-size:0.65rem;color:var(--text-muted);">{{ completed_workouts }} WORKOUTS COMPLETED</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stat Cards -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="sf-stat-card">
+        <div class="sf-stat-value">{{ profile.bmi }}</div>
+        <div class="sf-stat-label">BMI</div>
+        <div class="mt-1" style="font-family:'Rajdhani',sans-serif;font-size:0.7rem;color:{{ profile.bmi_color }};letter-spacing:1px;">{{ profile.bmi_category }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="sf-stat-card">
+        <div class="sf-stat-value" style="font-size:1.5rem;">{{ profile.calorie_requirement|floatformat:0 }}</div>
+        <div class="sf-stat-label">Daily Calories</div>
+        <div class="mt-1" style="font-family:'Rajdhani',sans-serif;font-size:0.7rem;color:var(--neon-orange);letter-spacing:1px;">KCAL / DAY</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="sf-stat-card">
+        <div class="sf-stat-value" style="color:var(--neon-green);">{{ streak }}</div>
+        <div class="sf-stat-label">Day Streak</div>
+        <div class="mt-1" style="font-family:'Rajdhani',sans-serif;font-size:0.7rem;color:var(--neon-green);letter-spacing:1px;">
+          {% if streak > 0 %}🔥 ON FIRE{% else %}START TODAY{% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="sf-stat-card">
+        <div class="sf-stat-value" style="color:var(--neon-purple);">{{ completion_pct }}%</div>
+        <div class="sf-stat-label">Completion</div>
+        <div class="sf-progress-bar mt-2">
+          <div class="sf-progress-fill" style="width:{{ completion_pct }}%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- XP / Level + Protein Goal -->
+  <div class="row g-3 mb-4">
+    <div class="col-md-6">
+      <div class="sf-card h-100">
+        <p class="sf-subheading text-neon-orange mb-3"><i class="bi bi-star-fill me-2"></i>HUNTER LEVEL</p>
+        <div class="d-flex align-items-center gap-3">
+          <div class="sf-level-badge">{{ xp_progress.level }}<small>LVL</small></div>
+          <div class="flex-grow-1">
+            <div class="d-flex justify-content-between mb-1">
+              <span style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;color:var(--text-muted);letter-spacing:1px;">XP TO NEXT LEVEL</span>
+              <span style="font-family:'Orbitron',monospace;font-size:0.75rem;color:var(--neon-orange);">{{ xp_progress.xp_into_level }} / {{ xp_progress.xp_for_next }}</span>
+            </div>
+            <div class="sf-xp-bar">
+              <div class="sf-xp-fill" style="width:{{ xp_progress.pct }}%"></div>
+            </div>
+            <p class="text-sf-muted mt-2 mb-0" style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;">
+              Total XP: <span class="text-neon-orange">{{ xp_progress.xp_total }}</span> &mdash; complete missions to earn +50 XP each!
+            </p>
+          </div>
+          <div class="d-none d-sm-block">
+            {% include 'fitness/_hunter_figure.html' with extra_class='sf-hunter-sm' %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="sf-card h-100">
+        <p class="sf-subheading text-neon-green mb-3"><i class="bi bi-egg-fried me-2"></i>PROTEIN GOAL</p>
+        <div class="d-flex justify-content-between mb-1">
+          <span style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;color:var(--text-muted);letter-spacing:1px;">TODAY'S INTAKE</span>
+          <span style="font-family:'Orbitron',monospace;font-size:0.75rem;color:var(--neon-green);">{{ protein.consumed|floatformat:0 }}g / {{ protein.goal|floatformat:0 }}g</span>
+        </div>
+        <div class="sf-protein-bar mb-3">
+          <div class="sf-protein-fill" style="width:{{ protein.pct }}%"></div>
+        </div>
+        <div class="d-flex flex-wrap gap-2 mb-2">
+          {% for g in '10,20,30,50'|split:',' %}
+          <form method="post" action="{% url 'log_protein' %}">
+            {% csrf_token %}
+            <input type="hidden" name="quick_grams" value="{{ g }}">
+            <input type="hidden" name="next" value="{% url 'dashboard' %}">
+            <button type="submit" class="sf-protein-quick-btn">+{{ g }}g</button>
+          </form>
+          {% endfor %}
+        </div>
+        <form method="post" action="{% url 'log_protein' %}" class="d-flex gap-2">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{% url 'dashboard' %}">
+          {{ protein_form.grams.errors }}
+          <input type="number" step="1" min="0" name="grams" class="form-control sf-input sf-protein-custom-input" placeholder="Custom grams">
+          <button type="submit" class="btn btn-sf-outline btn-sm"><i class="bi bi-plus-lg me-1"></i>LOG</button>
+        </form>
+        {% if protein.remaining > 0 %}
+        <p class="text-sf-muted mt-2 mb-0" style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;">
+          {{ protein.remaining|floatformat:0 }}g remaining to hit today's target.
+        </p>
+        {% else %}
+        <p class="text-neon-green mt-2 mb-0" style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;">
+          <i class="bi bi-check-circle me-1"></i>Protein goal reached. Great work, Hunter!
+        </p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Left Column -->
+    <div class="col-lg-7">
+
+      <!-- Profile Summary -->
+      <div class="sf-card sf-corner-box mb-4">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-person-fill me-2"></i>HUNTER PROFILE</p>
+        <div class="row">
+          <div class="col-sm-6">
+            <div class="sf-info-row"><span class="sf-info-label">Goal</span>
+              <span class="sf-info-value">
+                {% if profile.fitness_goal == 'bulk' %}💪 Gain Muscle{% elif profile.fitness_goal == 'cut' %}🔥 Lose Fat{% else %}⚡ Maintain{% endif %}
+              </span>
+            </div>
+            <div class="sf-info-row"><span class="sf-info-label">Height</span><span class="sf-info-value">{{ profile.height }} cm</span></div>
+            <div class="sf-info-row"><span class="sf-info-label">Weight</span><span class="sf-info-value">{{ profile.weight }} kg</span></div>
+          </div>
+          <div class="col-sm-6">
+            <div class="sf-info-row"><span class="sf-info-label">Age</span><span class="sf-info-value">{{ profile.age }} years</span></div>
+            <div class="sf-info-row"><span class="sf-info-label">Gender</span><span class="sf-info-value">{{ profile.gender|capfirst }}</span></div>
+            <div class="sf-info-row"><span class="sf-info-label">Activity</span><span class="sf-info-value">{{ profile.get_activity_level_display }}</span></div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="sf-subheading">WORKOUT PROGRESS</span>
+            <span style="font-family:'Rajdhani',sans-serif;font-size:0.8rem;color:var(--text-muted);">{{ completed_workouts }} / {{ total_workouts }}</span>
+          </div>
+          <div class="sf-progress-bar">
+            <div class="sf-progress-fill" style="width:{{ completion_pct }}%"></div>
+          </div>
+        </div>
+        <div class="mt-3 d-flex gap-2">
+          <a href="{% url 'profile' %}" class="btn btn-sf-outline btn-sm"><i class="bi bi-pencil me-1"></i>Edit Profile</a>
+          <a href="{% url 'workout_plan' %}" class="btn btn-sf-primary btn-sm"><i class="bi bi-lightning me-1"></i>View Plan</a>
+        </div>
+      </div>
+
+      <!-- Upcoming Workout -->
+      {% if upcoming %}
+      <div class="sf-card mb-4" style="border-color:rgba(0,229,255,0.25);">
+        <p class="sf-subheading text-neon-blue mb-2"><i class="bi bi-lightning-fill me-2"></i>NEXT MISSION</p>
+        <div class="d-flex align-items-start justify-content-between flex-wrap gap-2">
+          <div>
+            <h5 class="sf-heading mb-1" style="font-size:1rem;">{{ upcoming.workout_name }}</h5>
+            <span class="workout-type-tag">{{ upcoming.workout_type }}</span>
+            <p class="text-sf-muted small mt-2 mb-0">{{ upcoming.description }}</p>
+            <p class="text-sf-muted small mb-0 mt-1"><i class="bi bi-calendar3 me-1"></i>{{ upcoming.date }}</p>
+          </div>
+          <a href="{% url 'complete_workout' upcoming.id %}" class="btn btn-sf-success btn-sm align-self-start">
+            <i class="bi bi-check2-circle me-1"></i>COMPLETE
+          </a>
+        </div>
+      </div>
+      {% else %}
+      <div class="sf-card mb-4">
+        <p class="text-sf-muted font-rajdhani text-center py-2">
+          <i class="bi bi-trophy-fill text-neon-blue me-2"></i>
+          All missions complete! <a href="{% url 'profile' %}" class="text-neon-blue">Regenerate plan</a>
+        </p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Right Column -->
+    <div class="col-lg-5">
+
+      <!-- BMI Panel -->
+      <div class="sf-card mb-4">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-activity me-2"></i>BMI ANALYSIS</p>
+        <div class="text-center mb-3">
+          <div style="font-family:'Orbitron',monospace;font-size:3rem;font-weight:900;color:{{ profile.bmi_color }};text-shadow:0 0 20px {{ profile.bmi_color }};">
+            {{ profile.bmi }}
+          </div>
+          <div style="font-family:'Rajdhani',sans-serif;font-size:1rem;color:{{ profile.bmi_color }};letter-spacing:3px;text-transform:uppercase;">
+            {{ profile.bmi_category }}
+          </div>
+        </div>
+        <!-- BMI Scale -->
+        <div class="mb-2">
+          <div style="height:6px;border-radius:3px;background:linear-gradient(90deg,#2196F3 0%,#4CAF50 35%,#FF9800 65%,#f44336 100%);margin-bottom:0.3rem;"></div>
+          <div class="d-flex justify-content-between" style="font-size:0.65rem;color:var(--text-muted);font-family:'Rajdhani',sans-serif;letter-spacing:1px;">
+            <span>UNDER</span><span>NORMAL</span><span>OVER</span><span>OBESE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div class="sf-card mb-4">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-grid me-2"></i>QUICK ACCESS</p>
+        <div class="d-grid gap-2">
+          <a href="{% url 'workout_plan' %}" class="btn btn-sf-outline text-start">
+            <i class="bi bi-lightning me-2 text-neon-blue"></i>Workout Plan
+          </a>
+          <a href="{% url 'workout_history' %}" class="btn btn-sf-outline text-start">
+            <i class="bi bi-clock-history me-2 text-neon-purple"></i>Workout History
+          </a>
+          <a href="{% url 'progress' %}" class="btn btn-sf-outline text-start">
+            <i class="bi bi-graph-up me-2 text-neon-green"></i>Progress Tracker
+          </a>
+          <a href="{% url 'profile' %}" class="btn btn-sf-outline text-start">
+            <i class="bi bi-person-gear me-2" style="color:var(--neon-orange)"></i>Edit Profile
+          </a>
+        </div>
+      </div>
+
+      <!-- Progress Snapshot -->
+      {% if progress_records %}
+      <div class="sf-card">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-graph-up me-2"></i>WEIGHT LOG</p>
+        {% for p in progress_records|slice:"-5:" %}
+        <div class="sf-info-row">
+          <span class="sf-info-label">{{ p.date }}</span>
+          <span class="sf-info-value text-neon-blue">{{ p.weight }} kg</span>
+        </div>
+        {% endfor %}
+        <a href="{% url 'progress' %}" class="btn btn-sf-outline btn-sm w-100 mt-3">View Full Log</a>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}

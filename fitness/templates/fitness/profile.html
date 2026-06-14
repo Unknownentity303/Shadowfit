@@ -1,0 +1,72 @@
+{% extends 'fitness/base.html' %}
+{% block title %}Profile — ShadowFit{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="sf-page-header">
+    <p class="sf-subheading text-neon-blue mb-1"><i class="bi bi-person-gear me-2"></i>HUNTER PROFILE</p>
+    <h1 class="sf-page-title">Configure Your <span class="accent">Stats</span></h1>
+  </div>
+
+  <div class="row g-4">
+    <div class="col-lg-7">
+      <div class="sf-card sf-corner-box">
+        <p class="sf-subheading mb-4 text-sf-muted">
+          <i class="bi bi-info-circle me-2 text-neon-blue"></i>
+          Fill in your stats accurately — BMI, daily calories, and workout plan will be auto-generated.
+        </p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          <div class="row g-3">
+            {% for field in form %}
+            <div class="col-sm-6">
+              <label class="sf-label">{{ field.label }}</label>
+              {{ field }}
+              {% if field.errors %}
+                <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+              {% endif %}
+            </div>
+            {% endfor %}
+          </div>
+          <div class="sf-divider"></div>
+          <button type="submit" class="btn btn-sf-primary">
+            <i class="bi bi-save me-2"></i>SAVE & GENERATE PLAN
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <div class="col-lg-5">
+      {% if profile %}
+      <div class="sf-card mb-4">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-calculator me-2"></i>CURRENT CALCULATIONS</p>
+        <div class="sf-info-row"><span class="sf-info-label">BMI</span>
+          <span class="sf-info-value" style="color:{{ profile.bmi_color }};">{{ profile.bmi }} ({{ profile.bmi_category }})</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">Daily Calories</span>
+          <span class="sf-info-value text-neon-blue">{{ profile.calorie_requirement|floatformat:0 }} kcal</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">Protein Goal</span>
+          <span class="sf-info-value text-neon-green">{{ profile.protein_goal|floatformat:0 }} g/day</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">Fitness Goal</span>
+          <span class="sf-info-value">{{ profile.get_fitness_goal_display }}</span></div>
+        <div class="sf-info-row"><span class="sf-info-label">Workout Tier</span>
+          <span class="sf-info-value text-neon-purple">{{ profile.get_workout_level_display }}</span></div>
+      </div>
+      {% endif %}
+
+      <div class="sf-card">
+        <p class="sf-subheading text-neon-blue mb-3"><i class="bi bi-lightbulb me-2"></i>HOW IT WORKS</p>
+        <div style="font-size:0.88rem;color:var(--text-muted);line-height:1.8;font-family:'Rajdhani',sans-serif;font-size:0.95rem;">
+          <p><i class="bi bi-1-circle text-neon-blue me-2"></i>Enter your physical stats</p>
+          <p><i class="bi bi-2-circle text-neon-blue me-2"></i>System calculates BMI, calorie and protein needs using the <strong style="color:var(--text-secondary);">Mifflin-St Jeor formula</strong></p>
+          <p><i class="bi bi-3-circle text-neon-blue me-2"></i>A 28-day workout plan is auto-assigned based on your goal</p>
+          <p><i class="bi bi-4-circle text-neon-blue me-2"></i>Complete workouts to earn XP, level up, and rise in rank!</p>
+          <div class="sf-divider mt-2 mb-3"></div>
+          <p class="mb-1" style="color:var(--text-secondary);"><strong style="color:var(--neon-blue);">Workout Tiers</strong> (muscle gain split):</p>
+          <p class="mb-1"><strong style="color:var(--neon-green);">Beginner:</strong> 1 muscle/day — Chest · Back · Shoulders · Triceps · Biceps · Legs · Rest</p>
+          <p class="mb-1"><strong style="color:var(--neon-orange);">Intermediate:</strong> same split, higher volume &amp; heavier lifts</p>
+          <p class="mb-0"><strong style="color:var(--neon-pink);">Final Boss:</strong> 2 muscle groups/day — heavy 5x5 monster sessions</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

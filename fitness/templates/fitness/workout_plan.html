@@ -1,0 +1,68 @@
+{% extends 'fitness/base.html' %}
+{% load sf_filters %}
+{% block title %}Workout Plan — ShadowFit{% endblock %}
+{% block content %}
+<div class="container py-4">
+  <div class="sf-page-header">
+    <p class="sf-subheading text-neon-blue mb-1"><i class="bi bi-lightning me-2"></i>MISSION BOARD</p>
+    <h1 class="sf-page-title">Your <span class="accent">Workout Plan</span></h1>
+    <p class="text-sf-muted mt-1" style="font-family:'Rajdhani',sans-serif;">
+      Goal: <strong style="color:var(--neon-blue);">{{ profile.get_fitness_goal_display }}</strong> &nbsp;|&nbsp;
+      Tier: <strong style="color:var(--neon-pink);">{{ profile.get_workout_level_display }}</strong> &nbsp;|&nbsp;
+      Calories: <strong style="color:var(--neon-orange);">{{ profile.calorie_requirement|floatformat:0 }} kcal/day</strong> &nbsp;|&nbsp;
+      Showing next 14 days
+    </p>
+  </div>
+
+  {% if workouts %}
+    {% for workout in workouts %}
+    <div class="sf-workout-card {% if workout.status == 'completed' %}completed-card{% endif %} sf-fade-up">
+      <div class="d-flex flex-wrap align-items-start justify-content-between gap-3">
+        <div class="flex-grow-1">
+          <div class="d-flex align-items-center gap-2 flex-wrap mb-2">
+            <span class="sf-badge {% if workout.status == 'completed' %}sf-badge-completed{% else %}sf-badge-pending{% endif %}">
+              {% if workout.status == 'completed' %}<i class="bi bi-check2 me-1"></i>COMPLETED{% else %}<i class="bi bi-clock me-1"></i>PENDING{% endif %}
+            </span>
+            <span class="workout-type-tag">{{ workout.workout_type }}</span>
+            <span style="font-family:'Rajdhani',sans-serif;font-size:0.75rem;color:var(--text-muted);letter-spacing:1px;">
+              <i class="bi bi-calendar3 me-1"></i>{{ workout.date }}
+            </span>
+          </div>
+          <h5 class="sf-heading mb-1" style="font-size:1.05rem;">{{ workout.workout_name }}</h5>
+          <p class="text-sf-muted small mb-3">{{ workout.description }}</p>
+          <p class="sf-subheading mb-2" style="font-size:0.65rem;">EXERCISE LIST</p>
+          {% for ex in workout.exercises|split:'|' %}
+          <div class="exercise-item d-flex align-items-center gap-2 py-1" style="border-bottom:1px solid var(--border-dim);">
+            <i class="bi bi-chevron-right text-neon-blue" style="font-size:0.65rem;flex-shrink:0;"></i>
+            <span class="exercise-list">{{ ex }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        <div class="flex-shrink-0 text-center" style="min-width:100px;">
+          {% if workout.status == 'pending' %}
+          <a href="{% url 'complete_workout' workout.id %}" class="btn btn-sf-success">
+            <i class="bi bi-check2-circle d-block mb-1" style="font-size:1.4rem;"></i>
+            COMPLETE
+          </a>
+          {% else %}
+          <div>
+            <i class="bi bi-trophy-fill" style="font-size:2rem;color:var(--neon-green);display:block;"></i>
+            <div style="font-family:'Rajdhani',sans-serif;font-size:0.7rem;color:var(--neon-green);letter-spacing:1.5px;">MISSION DONE</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  {% else %}
+  <div class="sf-card text-center py-5">
+    <i class="bi bi-calendar-x" style="font-size:3rem;color:var(--text-muted);"></i>
+    <h5 class="sf-heading mt-3 mb-2">No Upcoming Missions</h5>
+    <p class="text-sf-muted">You've completed all missions or your plan period has ended.</p>
+    <a href="{% url 'profile' %}" class="btn btn-sf-primary mt-2">
+      <i class="bi bi-arrow-repeat me-2"></i>REGENERATE PLAN
+    </a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

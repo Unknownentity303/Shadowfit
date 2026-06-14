@@ -1,0 +1,38 @@
+{% extends 'fitness/base.html' %}
+{% block title %}Register — ShadowFit{% endblock %}
+{% block content %}
+<div class="sf-auth-wrap">
+  <div class="sf-auth-box sf-corner-box sf-fade-up">
+    <div class="text-center mb-2">
+      <span style="font-size:2.5rem; color:var(--neon-blue)"><i class="bi bi-person-plus-fill"></i></span>
+    </div>
+    <h2 class="sf-auth-title">CREATE ACCOUNT</h2>
+    <p class="sf-auth-subtitle">Begin Your Awakening</p>
+
+    {% if form.non_field_errors %}
+      <div class="sf-alert sf-alert-danger mb-3">{{ form.non_field_errors }}</div>
+    {% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% for field in form %}
+      <div class="mb-3">
+        <label class="sf-label">{{ field.label }}</label>
+        {{ field }}
+        {% if field.errors %}
+          <div class="text-danger small mt-1">{{ field.errors.0 }}</div>
+        {% endif %}
+      </div>
+      {% endfor %}
+      <button type="submit" class="btn btn-sf-primary w-100 mt-2">
+        <i class="bi bi-lightning-fill me-2"></i>AWAKEN
+      </button>
+    </form>
+
+    <div class="sf-divider mt-3"></div>
+    <p class="text-center text-sf-muted small mb-0" style="font-family:'Rajdhani',sans-serif;letter-spacing:1px;">
+      Already a Hunter? <a href="{% url 'login' %}" class="text-neon-blue text-decoration-none">LOGIN</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

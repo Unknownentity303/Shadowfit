@@ -1,0 +1,55 @@
+{% extends 'fitness/base.html' %}
+{% block title %}ShadowFit — Awaken Your Power{% endblock %}
+{% block content %}
+<section class="sf-hero">
+  <div class="container">
+    <div class="sf-fade-up">
+      <p class="sf-hero-sub mb-3"><i class="bi bi-shield-fill-check text-neon-blue me-2"></i>SYSTEM INTERFACE — INITIALIZED</p>
+      <h1 class="sf-hero-title">AWAKEN YOUR<br><span class="accent">SHADOW POWER</span></h1>
+      <p class="sf-hero-desc">
+        A fitness tracking system unlike any other. Calculate your stats, receive a personalized combat training plan, 
+        and rise through the ranks — from E-Rank to S-Rank Hunter.
+      </p>
+      <div class="d-flex flex-wrap gap-3 justify-content-center mt-4">
+        <a href="{% url 'register' %}" class="btn btn-sf-primary sf-pulse">
+          <i class="bi bi-lightning-fill me-2"></i>BEGIN AWAKENING
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-sf-outline">
+          <i class="bi bi-box-arrow-in-right me-2"></i>ENTER SYSTEM
+        </a>
+      </div>
+    </div>
+
+    <div class="sf-divider mt-5"></div>
+
+    <!-- Feature Cards -->
+    <div class="row g-4 mt-2">
+      {% for icon, title, desc in features %}
+      <div class="col-md-4">
+        <div class="sf-card h-100 text-center sf-fade-up">
+          <div class="mb-3" style="font-size:2.2rem; color:var(--neon-blue);">{{ icon }}</div>
+          <h5 class="sf-heading mb-2">{{ title }}</h5>
+          <p class="text-sf-muted small">{{ desc }}</p>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Rank Progression -->
+    <div class="sf-divider mt-5"></div>
+    <div class="text-center mb-4">
+      <p class="sf-subheading text-neon-blue">HUNTER RANK PROGRESSION</p>
+      <h3 class="sf-heading">Rise Through the Ranks</h3>
+    </div>
+    <div class="d-flex flex-wrap justify-content-center gap-3">
+      {% for letter, name, color, threshold in ranks %}
+      <div class="text-center">
+        <div class="sf-rank-badge mx-auto mb-2" style="color:{{ color }};border-color:{{ color }};box-shadow:0 0 12px {{ color }};">{{ letter }}</div>
+        <div style="font-family:'Rajdhani',sans-serif;font-size:0.65rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--text-muted);">{{ name }}</div>
+        <div style="font-size:0.7rem;color:var(--text-muted);">{{ threshold }}+ workouts</div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

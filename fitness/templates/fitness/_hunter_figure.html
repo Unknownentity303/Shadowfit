@@ -1,0 +1,19 @@
+{% comment %}
+Reusable "mini hunter" cheering figure (chibi character, raised arms).
+Usage: {% include 'fitness/_hunter_figure.html' with extra_class='sf-hunter-sm' %}
+Add 'cheering' to extra_class to play the jump/wave/kick animation.
+{% endcomment %}
+<svg class="sf-hunter-figure {{ extra_class }}" viewBox="0 0 100 120" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cheering hunter">
+  <g class="sf-hunter-group">
+    <circle class="sf-hunter-glow" cx="50" cy="65" r="42"/>
+    <line class="sf-hunter-leg sf-leg-l" x1="45" y1="86" x2="38" y2="114"/>
+    <line class="sf-hunter-leg sf-leg-r" x1="55" y1="86" x2="62" y2="114"/>
+    <rect class="sf-hunter-body" x="36" y="50" width="28" height="38" rx="10"/>
+    <line class="sf-hunter-arm sf-arm-l" x1="40" y1="56" x2="22" y2="32"/>
+    <line class="sf-hunter-arm sf-arm-r" x1="60" y1="56" x2="78" y2="32"/>
+    <circle class="sf-hunter-head" cx="50" cy="34" r="17"/>
+    <path class="sf-hunter-face" d="M43 36 q7 6 14 0"/>
+    <circle class="sf-hunter-eye" cx="44" cy="31" r="1.6"/>
+    <circle class="sf-hunter-eye" cx="56" cy="31" r="1.6"/>
+  </g>
+</svg>

@@ -1,0 +1,121 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ShadowFit — System Interface{% endblock %}</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="{% static 'fitness/css/shadowfit.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="sf-scanlines"></div>
+
+<!-- Navigation -->
+<nav class="navbar navbar-expand-lg sf-nav">
+  <div class="container">
+    <a class="navbar-brand sf-brand" href="{% url 'home' %}">SHADOW<span>FIT</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#sfNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="sfNav">
+      <ul class="navbar-nav ms-auto align-items-lg-center gap-1">
+        {% if user.is_authenticated %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'dashboard' %}"><i class="bi bi-grid-1x2 me-1"></i>Dashboard</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'profile' %}"><i class="bi bi-person-gear me-1"></i>Profile</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'workout_plan' %}"><i class="bi bi-lightning me-1"></i>Workout</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'workout_history' %}"><i class="bi bi-clock-history me-1"></i>History</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'progress' %}"><i class="bi bi-graph-up me-1"></i>Progress</a></li>
+          <li class="nav-item ms-lg-2">
+            <a class="btn btn-sf-danger btn-sm" href="{% url 'logout' %}"><i class="bi bi-box-arrow-right me-1"></i>Logout</a>
+          </li>
+        {% else %}
+          <li class="nav-item"><a class="nav-link" href="{% url 'home' %}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{% url 'login' %}"><i class="bi bi-box-arrow-in-right me-1"></i>Login</a></li>
+          <li class="nav-item ms-lg-2"><a class="btn btn-sf-primary btn-sm" href="{% url 'register' %}">Register</a></li>
+        {% endif %}
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Messages -->
+{% if messages %}
+<div class="container mt-3">
+  {% for msg in messages %}
+  <div class="sf-alert sf-alert-{% if msg.tags == 'error' %}danger{% elif msg.tags %}{{ msg.tags }}{% else %}info{% endif %} mb-2 d-flex align-items-center gap-2" role="alert">
+    <i class="bi bi-{% if msg.tags == 'success' %}check-circle{% elif msg.tags == 'warning' %}exclamation-triangle{% elif msg.tags == 'error' %}x-circle{% else %}info-circle{% endif %}"></i>
+    <span>{{ msg }}</span>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+<!-- Main Content -->
+<div class="sf-content-wrap">
+  {% block content %}{% endblock %}
+</div>
+
+<!-- Cute interactive anime mascot (floats on every page) -->
+{% include 'fitness/_mascot.html' %}
+
+<!-- Footer -->
+<footer class="sf-footer">
+  <div class="container">
+    <p><i class="bi bi-shield-fill-check text-neon-blue me-1"></i> SHADOWFIT SYSTEM &mdash; BCA INTERNSHIP PROJECT &mdash; POWERED BY DJANGO</p>
+  </div>
+</footer>
+
+<!-- Celebration Overlay: XP gain / Level Up / Rank Up -->
+{% if celebration %}
+<div class="sf-celebration-overlay" id="sfCelebration">
+  <div class="sf-celebration-card sf-celebration-{{ celebration.type }}">
+    <div class="sf-confetti-wrap">
+      {% for i in '0123456789AB' %}<span class="sf-confetti"></span>{% endfor %}
+    </div>
+
+    {% if celebration.type == 'rankup' %}
+      <div class="sf-rankup-badge-wrap">
+        <div class="sf-rankup-ring" style="color:{{ celebration.rank_color }};"></div>
+        <div class="sf-rankup-ring delay-1" style="color:{{ celebration.rank_color }};"></div>
+        <div class="sf-rankup-ring delay-2" style="color:{{ celebration.rank_color }};"></div>
+        <div class="sf-rank-badge sf-rank-lg sf-rank-new" style="color:{{ celebration.rank_color }};border-color:{{ celebration.rank_color }};">
+          {{ celebration.rank_letter }}
+        </div>
+      </div>
+      <p class="sf-celebration-tag">RANK UP</p>
+      <h2 class="sf-celebration-title" style="color:{{ celebration.rank_color }};">{{ celebration.rank_letter }}-RANK</h2>
+      <p class="sf-celebration-sub">{{ celebration.rank_name }}</p>
+    {% elif celebration.type == 'levelup' %}
+      {% include 'fitness/_hunter_figure.html' with extra_class='sf-hunter-lg cheering' %}
+      <p class="sf-celebration-tag">LEVEL UP</p>
+      <h2 class="sf-celebration-title">LV. {{ celebration.level }}</h2>
+      <p class="sf-celebration-sub">+{{ celebration.xp_gained }} XP</p>
+    {% else %}
+      {% include 'fitness/_hunter_figure.html' with extra_class='sf-hunter-lg cheering' %}
+      <p class="sf-celebration-tag">MISSION CLEARED</p>
+      <h2 class="sf-celebration-title">+{{ celebration.xp_gained }} XP</h2>
+      <p class="sf-celebration-sub">Lv. {{ celebration.level }}</p>
+    {% endif %}
+
+    <p class="sf-celebration-workout">{{ celebration.workout_name }}</p>
+    <button type="button" class="btn btn-sf-primary btn-sm mt-3" onclick="document.getElementById('sfCelebration').classList.add('sf-hide')">
+      <i class="bi bi-check2 me-1"></i>CONTINUE
+    </button>
+  </div>
+</div>
+<script>
+  setTimeout(function () {
+    var el = document.getElementById('sfCelebration');
+    if (el) { el.classList.add('sf-hide'); }
+  }, 5000);
+</script>
+{% endif %}
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.2/js/bootstrap.bundle.min.js"></script>
+{% block extra_js %}{% endblock %}
+</body>
+</html>

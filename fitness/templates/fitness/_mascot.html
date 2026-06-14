@@ -1,0 +1,136 @@
+{% comment %}
+Hoshi — the cute anime training spirit. A floating chibi companion that lives
+in the bottom-right corner on every page. Click / tap her to make her bounce
+and cheer you on with a random motivational line. Fully self-contained:
+markup + behaviour here, styling lives in shadowfit.css (.sf-mascot-*).
+{% endcomment %}
+<div class="sf-mascot-wrap" id="sfMascot" role="button" tabindex="0"
+     aria-label="Hoshi, your training spirit — tap to cheer">
+
+  <!-- Speech bubble -->
+  <div class="sf-mascot-bubble" id="sfMascotBubble" aria-live="polite">
+    <span id="sfMascotText">Tap me, Hunter! ✦</span>
+  </div>
+
+  <!-- Cute chibi anime spirit -->
+  <svg class="sf-mascot-svg" viewBox="0 0 120 150" xmlns="http://www.w3.org/2000/svg"
+       role="img" aria-hidden="true">
+    <g class="sf-mascot-body-grp">
+      <!-- soft aura -->
+      <ellipse class="sf-mascot-aura" cx="60" cy="78" rx="46" ry="50"/>
+
+      <!-- little floating body -->
+      <path class="sf-mascot-torso" d="M44 96 q16 -10 32 0 l-3 26 q-13 7 -26 0 z"/>
+
+      <!-- arms (right one waves) -->
+      <path class="sf-mascot-arm sf-mascot-arm-l" d="M46 100 q-12 4 -16 -6"/>
+      <path class="sf-mascot-arm sf-mascot-arm-r" d="M74 100 q14 -2 18 -16"/>
+
+      <!-- hair back -->
+      <circle class="sf-mascot-hair-back" cx="60" cy="56" r="38"/>
+
+      <!-- head -->
+      <circle class="sf-mascot-head" cx="60" cy="58" r="33"/>
+
+      <!-- blush -->
+      <ellipse class="sf-mascot-blush" cx="40" cy="66" rx="6" ry="4"/>
+      <ellipse class="sf-mascot-blush" cx="80" cy="66" rx="6" ry="4"/>
+
+      <!-- eyes -->
+      <g class="sf-mascot-eyes">
+        <ellipse class="sf-mascot-eye" cx="47" cy="58" rx="6.5" ry="8.5"/>
+        <ellipse class="sf-mascot-eye" cx="73" cy="58" rx="6.5" ry="8.5"/>
+        <circle class="sf-mascot-spark" cx="49" cy="55" r="2.4"/>
+        <circle class="sf-mascot-spark" cx="75" cy="55" r="2.4"/>
+        <circle class="sf-mascot-spark-sm" cx="45.5" cy="60.5" r="1.2"/>
+        <circle class="sf-mascot-spark-sm" cx="71.5" cy="60.5" r="1.2"/>
+      </g>
+      <!-- closed/happy eyes shown while cheering -->
+      <g class="sf-mascot-eyes-happy">
+        <path d="M41 58 q6 -7 12 0"/>
+        <path d="M67 58 q6 -7 12 0"/>
+      </g>
+
+      <!-- mouth -->
+      <path class="sf-mascot-mouth" d="M53 72 q7 7 14 0"/>
+
+      <!-- bangs / front hair -->
+      <path class="sf-mascot-hair" d="M27 52 q3 -34 33 -36 q30 2 33 36 q-10 -14 -22 -12 q4 8 -2 14 q-6 -10 -9 -12 q-2 8 -9 12 q-7 -8 -3 -16 q-12 -1 -18 14 z"/>
+
+      <!-- headband + gem -->
+      <path class="sf-mascot-band" d="M30 44 q30 -16 60 0"/>
+      <path class="sf-mascot-gem" d="M60 33 l6 7 -6 7 -6 -7 z"/>
+
+      <!-- side ahoge sparkle antenna -->
+      <path class="sf-mascot-ahoge" d="M60 22 q3 -10 8 -12"/>
+    </g>
+  </svg>
+</div>
+
+<script>
+(function () {
+  var wrap   = document.getElementById('sfMascot');
+  if (!wrap || wrap.dataset.bound) return;
+  wrap.dataset.bound = '1';
+
+  var bubble = document.getElementById('sfMascotBubble');
+  var text   = document.getElementById('sfMascotText');
+  var svg    = wrap.querySelector('.sf-mascot-svg');
+
+  var lines = [
+    "You've got this, Hunter! 💪",
+    "One more rep — arise! ⚔️",
+    "Hydrate and conquer! 💧",
+    "Leg day = no skip day! 🦵",
+    "Protein is power. 🍗",
+    "Beginner today, Boss tomorrow! ✦",
+    "Form first, ego later! ✨",
+    "Rest is part of the grind. 😴",
+    "Your shadow army grows! 🐉",
+    "Eat. Train. Level up. 🔥",
+    "S-Rank is calling you! ⭐",
+    "Small steps, big gains! 🌱",
+  ];
+
+  // pat counter (kept across pages on a real site; harmless if storage blocked)
+  var pats = 0;
+  try { pats = parseInt(localStorage.getItem('sf_mascot_pats') || '0', 10) || 0; } catch (e) {}
+
+  var hideTimer = null;
+
+  function cheer() {
+    var msg;
+    pats += 1;
+    try { localStorage.setItem('sf_mascot_pats', String(pats)); } catch (e) {}
+
+    if (pats % 10 === 0) {
+      msg = "Wow, " + pats + " pats! You really care 🥰";
+    } else {
+      msg = lines[Math.floor(Math.random() * lines.length)];
+    }
+
+    text.textContent = msg;
+    bubble.classList.add('show');
+    svg.classList.remove('cheer');     // restart animation
+    void svg.offsetWidth;              // force reflow
+    svg.classList.add('cheer');
+
+    clearTimeout(hideTimer);
+    hideTimer = setTimeout(function () {
+      bubble.classList.remove('show');
+    }, 3200);
+  }
+
+  wrap.addEventListener('click', cheer);
+  wrap.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); cheer(); }
+  });
+
+  // friendly first wave shortly after the page settles
+  setTimeout(function () {
+    text.textContent = "Hi! I'm Hoshi ✦ tap me!";
+    bubble.classList.add('show');
+    setTimeout(function () { bubble.classList.remove('show'); }, 3500);
+  }, 1400);
+})();
+</script>
